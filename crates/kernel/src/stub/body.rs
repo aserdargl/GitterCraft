@@ -1304,6 +1304,14 @@ impl Body {
         unanswered("Body::raycast_face", None)
     }
 
+    /// A point inside face `face`.
+    ///
+    /// # Errors
+    /// Always: the stub build numbers no faces.
+    pub fn point_inside_face(&self, _face: usize) -> Result<Vec3> {
+        refused("Body::point_inside_face")
+    }
+
     /// The polylines of face `face`'s edges: none in the stub build.
     #[must_use]
     pub fn face_edge_polylines(&self, _face: usize) -> Vec<Vec<Vec3>> {
@@ -2114,6 +2122,37 @@ pub fn encode_native_body(_body: &Body) -> Result<Vec<u8>> {
     refused("encoding a body")
 }
 
+/// What a body's encoding is written from, as the solidcore build's `EncodedIdentity`: in the
+/// stub build, which encodes no body, the body held.
+#[derive(Clone, Debug)]
+pub struct EncodedIdentity(WeakBodyIdentity, usize);
+
+impl EncodedIdentity {
+    /// Whether `body` is the body this identity came from.
+    #[must_use]
+    pub fn matches(&self, body: &Body) -> bool {
+        self.0.matches(body)
+    }
+
+    /// Whether the body this identity came from is still alive anywhere.
+    #[must_use]
+    pub fn is_alive(&self) -> bool {
+        self.0.is_alive()
+    }
+
+    /// The body's [`Body::solid_id`] when the identity was taken.
+    #[must_use]
+    pub fn bucket(&self) -> usize {
+        self.1
+    }
+}
+
+/// The [`EncodedIdentity`] of `body`.
+#[must_use]
+pub fn encoded_identity(body: &Body) -> EncodedIdentity {
+    EncodedIdentity(body.weak_identity(), body.solid_id())
+}
+
 /// A coarse mesh of `body` (finer with `detail`, 1-8) charged to `remaining` triangles.
 ///
 /// # Errors
@@ -2158,6 +2197,21 @@ pub fn transform_matrix(_body: &Body, _m: [[f64; 4]; 4]) -> Result<Body> {
 /// # Errors
 /// Always, in the stub build.
 pub fn offset_surface(_body: &Body, _faces: &[usize], _distance: f64, _tolerance: f64) -> Result<Body> {
+    refused("offset")
+}
+
+/// Faces `faces` of `body` offset by `distance`, their sharp edges as `corners` says, with the
+/// faces moved apart that could not be joined.
+///
+/// # Errors
+/// Always, in the stub build.
+pub fn offset_surface_with(
+    _body: &Body,
+    _faces: &[usize],
+    _distance: f64,
+    _tolerance: f64,
+    _corners: solidcraft_kernel_api::OffsetCorners,
+) -> Result<(Body, Vec<solidcraft_kernel_api::OffsetKeptApart>)> {
     refused("offset")
 }
 
